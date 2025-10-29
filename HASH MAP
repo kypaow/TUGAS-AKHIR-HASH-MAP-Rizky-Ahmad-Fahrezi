@@ -1,0 +1,93 @@
+ #include <iostream>
+#include <string>
+using namespace std;
+
+const int SIZE = 10;
+
+struct Item {
+    int key;
+    string namaBarang;
+    int harga;
+    bool isDeleted;
+    bool isEmpty;
+
+    Item() {
+        key = -1;
+        namaBarang = "";
+        harga = 0;
+        isDeleted = false;
+        isEmpty = true;
+    }
+};
+
+Item hashTable[SIZE];
+
+int hashFunction(int key) {
+    return key % SIZE;
+}
+
+// Fungsi untuk menambahkan data ke tabel
+void insertItem(int key, string nama, int harga) {
+    int index = hashFunction(key);
+    int start = index;
+
+    while (!hashTable[index].isEmpty && !hashTable[index].isDeleted) {
+        index = (index + 1) % SIZE;
+        if (index == start) {
+            cout << "Tabel penuh, tidak bisa menambah data!" << endl;
+            return;
+        }
+    }
+
+    hashTable[index].key = key;
+    hashTable[index].namaBarang = nama;
+    hashTable[index].harga = harga;
+    hashTable[index].isEmpty = false;
+    hashTable[index].isDeleted = false;
+}
+
+void searchItem(int key) {
+    int index = hashFunction(key);
+    int start = index;
+
+    while (!hashTable[index].isEmpty) {
+        if (hashTable[index].key == key && !hashTable[index].isDeleted) {
+            cout << "Barang ditemukan: " << hashTable[index].namaBarang
+                 << " | Harga: Rp " << hashTable[index].harga << endl;
+            return;
+        }
+        index = (index + 1) % SIZE;
+        if (index == start) break;
+    }
+    cout << "Barang dengan kode " << key << " tidak ditemukan." << endl;
+}
+
+void displayTable() {
+    cout << "\nIsi Hash Table (Open Addressing, Linear Probing):\n";
+    for (int i = 0; i < SIZE; i++) {
+        cout << i << ": ";
+        if (!hashTable[i].isEmpty && !hashTable[i].isDeleted)
+            cout << "(" << hashTable[i].key << ", "
+                 << hashTable[i].namaBarang << ", Rp" << hashTable[i].harga << ")";
+        else if (hashTable[i].isDeleted)
+            cout << "DELETED";
+        else
+            cout << "EMPTY";
+        cout << endl;
+    }
+}
+
+int main() {
+    insertItem(101, "Sabun Mandi", 5000);
+    insertItem(111, "Shampoo", 15000);
+    insertItem(121, "Sikat Gigi", 7000);
+    insertItem(202, "Susu Kotak", 12000);
+
+    displayTable();
+
+    cout << endl;
+    searchItem(111);
+    searchItem(999);
+
+    return 0;
+}
